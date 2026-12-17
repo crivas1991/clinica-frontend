@@ -4,3 +4,15 @@
 !.env.example
 *.pem
 *.key
+
+# Next.js / Node
+/node_modules
+/.next/
+/out/
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.DS_Store
+.vercel

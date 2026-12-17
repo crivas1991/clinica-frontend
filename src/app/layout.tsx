@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { Geist } from "next/font/google";
+
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "Clínica",
+    template: "%s · Clínica",
+  },
+  description: "Sistema interno de la clínica",
+  // Internal app: keep it out of search engines.
+  robots: { index: false, follow: false },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="es" className={`${geistSans.variable} h-full antialiased`}>
+      <body className="min-h-full bg-slate-100 text-slate-800">{children}</body>
+    </html>
+  );
+}
