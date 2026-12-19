@@ -15,7 +15,7 @@ export const CATALOGS: CatalogEntry[] = [
   { slug: "medicos", label: "Médicos", description: "Médicos internos y externos que refieren pacientes.", ready: true },
   { slug: "salas", label: "Salas", description: "Salas de cada sucursal para las asignaciones.", ready: true },
   { slug: "razones-uso", label: "Razones de uso", description: "Motivo por el que se usa una sala (consulta, curación…).", ready: true },
-  { slug: "servicios", label: "Servicios", description: "Servicios que ofrece la clínica y su precio.", ready: false },
+  { slug: "servicios", label: "Servicios", description: "Servicios que ofrece la clínica y su precio.", ready: true },
   { slug: "tipos-documento", label: "Tipos de documento", description: "DUI, pasaporte y otros documentos de identidad.", ready: false },
   { slug: "aseguradoras", label: "Aseguradoras", description: "Compañías de seguro médico.", ready: false },
   { slug: "medios-contacto", label: "Medios de contacto", description: "Cómo se enteró el paciente de la clínica.", ready: false },

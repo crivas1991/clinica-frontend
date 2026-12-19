@@ -19,3 +19,12 @@ export function formatDateTime(value: string | null | undefined): string {
   const parts = Object.fromEntries(dateTimeFormat.formatToParts(date).map((part) => [part.type, part.value]));
   return `${parts.day}-${parts.month}-${parts.year} ${parts.hour}:${parts.minute}`;
 }
+
+const moneyFormat = new Intl.NumberFormat("es-SV", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** USD with 2 decimals ("$35.50"). The API sends money as a string ("35.50"), never a float. */
+export function formatMoney(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const amount = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(amount) ? moneyFormat.format(amount) : "—";
+}
