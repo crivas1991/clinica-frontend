@@ -1,12 +1,11 @@
 import "server-only";
 
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { hasPermission, requireToken, requireUser } from "@/features/auth/dal";
 import { branchOptionSchema, type BranchOption } from "@/features/auth/types";
-import { apiFetch } from "@/shared/api/client";
-import { ApiError } from "@/shared/api/errors";
+import { apiGet, toQueryString } from "@/shared/api/server";
 
 import { USERS_PERMISSION } from "./permissions";
 import { userListSchema, userSchema, type User, type UserFilters, type UserList } from "./types";
@@ -23,37 +22,21 @@ export async function requireUsersManager(): Promise<string> {
 
 export async function listUsers(filters: UserFilters): Promise<UserList> {
   const token = await requireUsersManager();
-
-  const query = new URLSearchParams();
-  for (const key of ["q", "role", "status", "page"] as const) {
-    const value = filters[key]?.trim();
-    if (value) query.set(key, value);
-  }
-
-  return userListSchema.parse(await call(`/users${query.size ? `?${query}` : ""}`, token));
+  const { q, role, status, page } = filters;
+  return userListSchema.parse(await apiGet(`/users${toQueryString({ q, role, status, page })}`, token));
 }
 
 export async function getUser(id: string): Promise<User> {
   const token = await requireUsersManager();
   if (!/^\d+$/.test(id)) notFound();
 
-  const { data } = z.object({ data: userSchema }).parse(await call(`/users/${id}`, token));
+  const { data } = z.object({ data: userSchema }).parse(await apiGet(`/users/${id}`, token));
   return data;
 }
 
 /** Active branches, for the branch checkboxes of the user form. */
 export async function listBranchOptions(): Promise<BranchOption[]> {
   const token = await requireToken();
-  const { data } = z.object({ data: z.array(branchOptionSchema) }).parse(await call("/branches", token));
+  const { data } = z.object({ data: z.array(branchOptionSchema) }).parse(await apiGet("/branches/options", token));
   return data;
-}
-
-async function call(path: string, token: string): Promise<unknown> {
-  try {
-    return await apiFetch<unknown>(path, { token });
-  } catch (error) {
-    if (error instanceof ApiError && error.isUnauthorized) redirect("/sesion/expirada");
-    if (error instanceof ApiError && (error.status === 404 || error.status === 403)) notFound();
-    throw error;
-  }
 }

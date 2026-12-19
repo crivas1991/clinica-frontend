@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { ApiError } from "./errors";
 
 /**
@@ -31,3 +33,14 @@ export function toActionError(error: unknown): ActionResult {
 
   return { ok: false, message: error.message };
 }
+
+/** Converts a failed zod validation (Server Action input) into a form result. */
+export function fromZodError(error: z.ZodError): ActionResult {
+  return {
+    ok: false,
+    message: "Revise los campos marcados.",
+    fieldErrors: z.flattenError(error).fieldErrors as Record<string, string[]>,
+  };
+}
+
+export const FORBIDDEN_RESULT: ActionResult = { ok: false, message: "No tiene permiso para realizar esta acción." };

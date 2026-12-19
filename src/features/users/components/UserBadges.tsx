@@ -1,14 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { roleLabel } from "@/shared/auth/roles";
+import { ActiveBadge } from "@/shared/ui/ActiveBadge";
 
 export function UserStatusBadge({ active }: { active: boolean }) {
-  return active ? (
-    <Badge className="bg-emerald-100 text-emerald-800">Activo</Badge>
-  ) : (
-    <Badge variant="secondary" className="text-slate-600">
-      Inactivo
-    </Badge>
-  );
+  return <ActiveBadge active={active} />;
 }
 
 export function RoleBadge({ role }: { role: string | null }) {

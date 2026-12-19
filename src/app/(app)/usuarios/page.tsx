@@ -8,6 +8,7 @@ import { RoleBadge, UserStatusBadge } from "@/features/users/components/UserBadg
 import { UsersFilters } from "@/features/users/components/UsersFilters";
 import type { UserFilters } from "@/features/users/types";
 import { formatDateTime } from "@/shared/lib/format";
+import { pickFilters } from "@/shared/lib/search-params";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 
@@ -15,11 +16,7 @@ export const metadata: Metadata = { title: "Usuarios" };
 
 export default async function UsersPage({ searchParams }: PageProps<"/usuarios">) {
   const params = await searchParams;
-  const pick = (key: string) => {
-    const value = params[key];
-    return typeof value === "string" && value !== "" && value !== "all" ? value : undefined;
-  };
-  const filters: UserFilters = { q: pick("q"), role: pick("role"), status: pick("status"), page: pick("page") };
+  const filters: UserFilters = pickFilters(params, ["q", "role", "status", "page"] as const);
 
   // Checks session, password and the users.manage permission (404 without it).
   const { data: users, meta } = await listUsers(filters);

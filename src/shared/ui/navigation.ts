@@ -36,7 +36,7 @@ export const navigation: NavSection[] = [
     items: [
       { label: "Reportes", href: "/reportes/servicios-realizados", ready: false },
       { label: "Inventario", href: "/inventario", ready: false },
-      { label: "Catálogos", href: "/catalogos", ready: false },
+      { label: "Catálogos", href: "/catalogos", ready: true },
       { label: "Usuarios", href: "/usuarios", ready: true, permission: "users.manage" },
     ],
   },
