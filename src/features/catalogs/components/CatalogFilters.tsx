@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export type CatalogListFilters = { q?: string; status?: string; page?: string };
 
+/** Value of the "Todos" option of every filter select (pickFilters ignores it). */
+export const ALL = "all";
+
 /**
  * Search + status filter shared by every catalog list. Plain GET form: the filters live in the URL.
  */
@@ -14,12 +18,18 @@ export function CatalogFilters({
   basePath,
   filters,
   searchPlaceholder = "Buscar por nombre",
+  hasExtraFilters = false,
+  children,
 }: {
   basePath: string;
   filters: CatalogListFilters;
   searchPlaceholder?: string;
+  /** True when one of the extra filters (children) has a value, to show "Limpiar". */
+  hasExtraFilters?: boolean;
+  /** Extra filters of a catalog (e.g. type and specialty for doctors). */
+  children?: ReactNode;
 }) {
-  const hasFilters = Boolean(filters.q || filters.status);
+  const hasFilters = Boolean(filters.q || filters.status || hasExtraFilters);
 
   return (
     <form method="get" action={basePath} role="search" className="flex flex-wrap items-end gap-3">
@@ -41,6 +51,8 @@ export function CatalogFilters({
           </SelectContent>
         </Select>
       </div>
+
+      {children}
 
       <Button type="submit" variant="secondary">
         Filtrar
