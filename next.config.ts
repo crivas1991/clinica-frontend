@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
   // rendered per request, and every page here is private and shows patient data.
   cacheComponents: false,
 
+  // `next dev` only: besides "localhost", let the page load its dev scripts when opened as
+  // 127.0.0.1 (otherwise it renders but never becomes interactive). Ignored by production builds.
+  allowedDevOrigins: ["127.0.0.1"],
+
   turbopack: {
     rules: {
       "*.css": {

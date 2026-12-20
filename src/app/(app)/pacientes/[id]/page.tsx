@@ -1,0 +1,144 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { canManagePatients, requirePatientReader } from "@/features/patients/access";
+import { getPatient } from "@/features/patients/api";
+import { SEX_LABELS } from "@/features/patients/types";
+import { formatDate, formatDateTime } from "@/shared/lib/format";
+import { PageHeader } from "@/shared/ui/PageHeader";
+
+export const metadata: Metadata = { title: "Expediente" };
+
+/** Patient data is read per user and per request: never cached. */
+export const dynamic = "force-dynamic";
+
+export default async function PatientRecordPage({ params }: PageProps<"/pacientes/[id]">) {
+  const { user, token } = await requirePatientReader();
+  const patient = await getPatient(token, (await params).id);
+  const location = patient.district ? `${patient.district.name} (${patient.district.municipality}), ${patient.district.department.name}` : null;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={patient.full_name}
+        description={`Expediente #${patient.record_number} · Registrado en ${patient.registered_branch.name}`}
+        actions={
+          <>
+            <Link href="/pacientes" className={buttonVariants({ variant: "ghost" })}>
+              Pacientes
+            </Link>
+            {canManagePatients(user) && (
+              <Link href={`/pacientes/${patient.id}/editar`} className={buttonVariants()}>
+                Editar
+              </Link>
+            )}
+          </>
+        }
+      />
+
+      <div className="flex flex-wrap gap-2">
+        <Badge variant="outline">{patient.age} años</Badge>
+        {patient.is_minor && <Badge variant="secondary">Menor de edad</Badge>}
+        {patient.insurance && <Badge variant="outline">Asegurado: {patient.insurance.insurer.name}</Badge>}
+      </div>
+
+      <Card title="Información del paciente">
+        <Item label="Nombres">{patient.first_name}</Item>
+        <Item label="Apellidos">{patient.last_name}</Item>
+        <Item label="Fecha de nacimiento">{formatDate(patient.birth_date)}</Item>
+        <Item label="Sexo">{SEX_LABELS[patient.sex]}</Item>
+        <Item label="Documento">{patient.document_number ? `${patient.document_type?.name ?? ""} ${patient.document_number}` : null}</Item>
+        <Item label="Referido por">{patient.referred_by?.full_name}</Item>
+        <Item label="Celular">{patient.mobile_phone}</Item>
+        <Item label="Teléfono de casa">{patient.home_phone}</Item>
+        <Item label="Teléfono de oficina">{patient.work_phone}</Item>
+        <Item label="Correo">{patient.email}</Item>
+        <Item label="Ubicación">{location}</Item>
+        <Item label="Dirección">{patient.address}</Item>
+      </Card>
+
+      {patient.guardians.length > 0 && (
+        <Card title="Madre, padre o responsable">
+          {patient.guardians.map((guardian) => (
+            <Item key={guardian.relationship} label={guardian.relationship_label}>
+              <span className="block">{guardian.full_name}</span>
+              <span className="block text-muted-foreground">
+                {[guardian.document_number, guardian.mobile_phone, guardian.home_phone, guardian.work_phone, guardian.email].filter(Boolean).join(" · ")}
+              </span>
+            </Item>
+          ))}
+        </Card>
+      )}
+
+      <Card title="Médicos de cabecera">
+        {patient.primary_doctors.length === 0 ? (
+          <p className="text-sm text-muted-foreground sm:col-span-2">Sin médicos de cabecera.</p>
+        ) : (
+          patient.primary_doctors.map((item) => (
+            <Item key={item.specialty.id} label={item.specialty.name}>
+              {item.doctor.full_name}
+            </Item>
+          ))
+        )}
+      </Card>
+
+      <Card title="Seguro médico">
+        {patient.insurance ? (
+          <>
+            <Item label="Aseguradora">{patient.insurance.insurer.name}</Item>
+            <Item label="N.º de póliza">{patient.insurance.policy_number}</Item>
+            <Item label="N.º de carné">{patient.insurance.card_number}</Item>
+            <Item label="Titular">{patient.insurance.policyholder}</Item>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground sm:col-span-2">Sin seguro médico.</p>
+        )}
+      </Card>
+
+      <Card title="Datos de facturación">
+        {patient.billing ? (
+          <>
+            <Item label="NIT">{patient.billing.nit}</Item>
+            <Item label="NRC">{patient.billing.nrc}</Item>
+            <Item label="Razón social">{patient.billing.business_name}</Item>
+            <Item label="Giro">{patient.billing.economic_activity}</Item>
+            <Item label="Dirección">{patient.billing.address}</Item>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground sm:col-span-2">Sin datos de facturación.</p>
+        )}
+      </Card>
+
+      <Card title="¿Cómo se enteró de nosotros?">
+        <Item label="Medios">{patient.referral_sources.map((source) => source.name).join(", ") || null}</Item>
+        {patient.referral_source_detail && <Item label="Detalle">{patient.referral_source_detail}</Item>}
+      </Card>
+
+      <p className="text-xs text-muted-foreground">
+        Registrado por {patient.created_by ?? "—"} el {formatDateTime(patient.created_at)} · Última modificación por {patient.updated_by ?? "—"} el{" "}
+        {formatDateTime(patient.updated_at)}
+      </p>
+    </div>
+  );
+}
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-lg border bg-white p-6">
+      <h2 className="mb-4 text-base font-semibold text-slate-900">{title}</h2>
+      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>
+    </section>
+  );
+}
+
+function Item({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-sm">{children || "—"}</dd>
+    </div>
+  );
+}

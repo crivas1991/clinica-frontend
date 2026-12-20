@@ -56,6 +56,7 @@ export async function apiFetch<T>(path: string, { method = "GET", body, token }:
       typeof payload?.message === "string" && response.status < 500 ? payload.message : GENERIC_ERROR,
       payload?.errors ?? {},
       payload?.code,
+      payload,
     );
   }
 

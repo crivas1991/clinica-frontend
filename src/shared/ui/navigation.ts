@@ -19,8 +19,8 @@ export const navigation: NavSection[] = [
   {
     title: "Pacientes",
     items: [
-      { label: "Registrar paciente", href: "/pacientes/nuevo", ready: false },
-      { label: "Buscar paciente", href: "/pacientes", ready: false },
+      { label: "Registrar paciente", href: "/pacientes/nuevo", ready: true, permission: "patients.manage" },
+      { label: "Buscar paciente", href: "/pacientes", ready: true },
     ],
   },
   {

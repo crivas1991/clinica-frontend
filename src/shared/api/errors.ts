@@ -5,6 +5,8 @@ export class ApiError extends Error {
     message: string,
     public readonly fieldErrors: Record<string, string[]> = {},
     public readonly code?: string,
+    /** Full JSON body of the error (e.g. the existing record of a 409). */
+    public readonly payload?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
