@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { patientFormFlagsSchema } from "@/features/settings/types";
 import { paginatedSchema } from "@/shared/api/pagination";
 
 export const SEX_LABELS = { F: "Femenino", M: "Masculino" } as const;
@@ -112,6 +113,8 @@ export type Patient = z.infer<typeof patientSchema>;
 
 /** Small catalogs of the patient form (/api/v1/catalog-options). */
 export const patientFormOptionsSchema = z.object({
+  /** Configuración → Pacientes: optional sections shown in the form. */
+  patient_form: patientFormFlagsSchema,
   document_types: z.array(
     z.object({ id: z.number(), code: z.string(), name: z.string(), format: z.string().nullable(), format_example: z.string().nullable() }),
   ),

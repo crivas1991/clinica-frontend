@@ -38,6 +38,7 @@ export const navigation: NavSection[] = [
       { label: "Inventario", href: "/inventario", ready: false },
       { label: "Catálogos", href: "/catalogos", ready: true },
       { label: "Usuarios", href: "/usuarios", ready: true, permission: "users.manage" },
+      { label: "Configuración", href: "/configuracion", ready: true, permission: "settings.manage" },
     ],
   },
   {
