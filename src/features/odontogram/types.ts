@@ -202,6 +202,13 @@ export const auditEntrySchema = z.object({
         }),
       )
       .optional(),
+    /** Cuadro clínico fields (same bitácora, same doctor). */
+    record: z
+      .record(
+        z.string(),
+        z.object({ old: z.string().nullable(), new: z.string().nullable() }),
+      )
+      .optional(),
   }),
 });
 

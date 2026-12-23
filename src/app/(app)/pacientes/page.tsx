@@ -4,6 +4,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { canViewClinical } from "@/features/odontogram/access";
 import { canManagePatients, requirePatientReader } from "@/features/patients/access";
 import { searchPatients } from "@/features/patients/api";
 import { formatDate } from "@/shared/lib/format";
@@ -20,6 +21,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/pacient
   const filters = pickFilters(await searchParams, ["q", "page"] as const);
   const { data: patients, meta } = await searchPatients(token, filters);
   const canManage = canManagePatients(user);
+  // Reception sees no clinical data: only "Datos generales".
+  const clinical = canViewClinical(user);
 
   return (
     <div className="space-y-6">
@@ -92,9 +95,25 @@ export default async function PatientsPage({ searchParams }: PageProps<"/pacient
                   <TableCell>{patient.mobile_phone ?? "—"}</TableCell>
                   <TableCell>{patient.registered_branch ?? "—"}</TableCell>
                   <TableCell className="text-right">
-                    <Link href={`${BASE_PATH}/${patient.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Ver expediente
-                    </Link>
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      {clinical && (
+                        <Link href={`${BASE_PATH}/${patient.id}/historial-clinico`} className={buttonVariants({ size: "sm" })}>
+                          Historial clínico
+                        </Link>
+                      )}
+                      <Link href={`${BASE_PATH}/${patient.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                        Datos generales
+                      </Link>
+                      {clinical && (
+                        <span
+                          aria-disabled="true"
+                          title="Próximamente"
+                          className={buttonVariants({ variant: "outline", size: "sm", className: "pointer-events-none opacity-50" })}
+                        >
+                          Recetas
+                        </span>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))

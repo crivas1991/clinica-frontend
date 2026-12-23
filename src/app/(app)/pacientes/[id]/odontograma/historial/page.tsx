@@ -10,8 +10,9 @@ import {
   assessmentValueLabel,
   describeMark,
 } from "@/features/odontogram/types";
+import { RECORD_LABELS } from "@/features/clinical/types";
 import { getPatient } from "@/features/patients/api";
-import { formatDateTime } from "@/shared/lib/format";
+import { formatDate, formatDateTime } from "@/shared/lib/format";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 
@@ -45,7 +46,7 @@ export default async function OdontogramHistoryPage({
     <div className="space-y-6">
       <PageHeader
         title="Historial de cambios"
-        description={`Odontograma de ${odontogram.doctor.full_name} · Exp. #${patient.record_number} · ${patient.full_name}`}
+        description={`Cuadro clínico y odontograma de ${odontogram.doctor.full_name} · Exp. #${patient.record_number} · ${patient.full_name}`}
         actions={
           <Link
             href={`/pacientes/${patient.id}/odontograma?medico=${doctorId}`}
@@ -84,6 +85,9 @@ export default async function OdontogramHistoryPage({
                     items={entry.changes.marks.removed.map(describeMark)}
                   />
                 )}
+              {entry.changes.record && (
+                <RecordChanges changes={entry.changes.record} />
+              )}
               {entry.changes.assessment && (
                 <ChangeList
                   title="Estado bucal general"
@@ -108,6 +112,70 @@ export default async function OdontogramHistoryPage({
         params={{ medico: String(doctorId) }}
         basePath={`/pacientes/${patient.id}/odontograma/historial`}
       />
+    </div>
+  );
+}
+
+/** Cuadro clínico changes: short values inline; long texts can be expanded (old and new). */
+function RecordChanges({
+  changes,
+}: {
+  changes: Record<string, { old: string | null; new: string | null }>;
+}) {
+  const order = Object.keys(RECORD_LABELS);
+  const show = (field: string, value: string | null) =>
+    value === null
+      ? "(vacío)"
+      : field === "next_visit_date"
+        ? formatDate(value)
+        : value;
+
+  return (
+    <div>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Cuadro clínico
+      </p>
+      <ul className="mt-1 space-y-1 pl-5 text-slate-700">
+        {Object.entries(changes)
+          .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
+          .map(([field, change]) => {
+            const label =
+              RECORD_LABELS[field as keyof typeof RECORD_LABELS] ?? field;
+            const short =
+              (change.old ?? "").length + (change.new ?? "").length <= 120 &&
+              !`${change.old}${change.new}`.includes("\n");
+            return (
+              <li key={field} className="list-disc">
+                {short ? (
+                  <span className="break-words">
+                    {label}: {show(field, change.old)} →{" "}
+                    {show(field, change.new)}
+                  </span>
+                ) : (
+                  <details>
+                    <summary className="cursor-pointer">
+                      {label}: modificado (ver antes y después)
+                    </summary>
+                    <div className="mt-2 grid gap-2 md:grid-cols-2">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Antes</p>
+                        <p className="whitespace-pre-wrap break-words rounded border bg-slate-50 p-2">
+                          {change.old ?? "(vacío)"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Después</p>
+                        <p className="whitespace-pre-wrap break-words rounded border bg-slate-50 p-2">
+                          {change.new ?? "(vacío)"}
+                        </p>
+                      </div>
+                    </div>
+                  </details>
+                )}
+              </li>
+            );
+          })}
+      </ul>
     </div>
   );
 }
