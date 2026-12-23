@@ -10,6 +10,13 @@ import {
 } from "@/features/patients/access";
 import { getPatient } from "@/features/patients/api";
 import { SEX_LABELS } from "@/features/patients/types";
+import { canViewClinical } from "@/features/odontogram/access";
+import { getOdontogram, listOdontograms } from "@/features/odontogram/api";
+import {
+  periodontalLabel,
+  tartarLabel,
+  type Odontogram,
+} from "@/features/odontogram/types";
 import { getPatientSettings } from "@/features/settings/api";
 import { formatDate, formatDateTime } from "@/shared/lib/format";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -23,10 +30,15 @@ export default async function PatientRecordPage({
   params,
 }: PageProps<"/pacientes/[id]">) {
   const { user, token } = await requirePatientReader();
-  const [patient, settings] = await Promise.all([
-    getPatient(token, (await params).id),
+  const { id } = await params;
+  const clinical = canViewClinical(user);
+  const [patient, settings, own] = await Promise.all([
+    getPatient(token, id),
     getPatientSettings(token),
+    clinical ? loadOwnOdontogram(token, id) : null,
   ]);
+  // Summary of the oral assessment: only the doctor's own (reception sees no clinical data).
+  const oral = own?.assessment ?? null;
   const location = patient.district
     ? `${patient.district.name} (${patient.district.municipality}), ${patient.district.department.name}`
     : null;
@@ -44,6 +56,14 @@ export default async function PatientRecordPage({
             >
               Pacientes
             </Link>
+            {clinical && (
+              <Link
+                href={`/pacientes/${patient.id}/odontograma`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                Odontograma
+              </Link>
+            )}
             {canManagePatients(user) && (
               <Link
                 href={`/pacientes/${patient.id}/editar`}
@@ -90,6 +110,29 @@ export default async function PatientRecordPage({
         <Item label="Ubicación">{location}</Item>
         <Item label="Dirección">{patient.address}</Item>
       </Card>
+
+      {own && (
+        <Card title="Mi estado bucal general">
+          {oral ? (
+            <>
+              <Item label="Cantidad de dientes">{oral.teeth_count}</Item>
+              <Item label="Presencia de sarro">
+                {tartarLabel(oral.tartar_level)}
+              </Item>
+              <Item label="Enfermedad periodontal">
+                {periodontalLabel(oral.periodontal_condition)}
+              </Item>
+              <Item label="Diagnóstico presuntivo">
+                {oral.presumptive_diagnosis}
+              </Item>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground sm:col-span-2">
+              Sin evaluar. Se registra en el odontograma.
+            </p>
+          )}
+        </Card>
+      )}
 
       {patient.guardians.length > 0 && (
         <Card title="Madre, padre o responsable">
@@ -207,4 +250,15 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
       <dd className="text-sm">{children || "—"}</dd>
     </div>
   );
+}
+
+/** The current user's own odontogram (doctors linked to a doctor record), or null. */
+async function loadOwnOdontogram(
+  token: string,
+  patientId: string,
+): Promise<Odontogram | null> {
+  const mine = (await listOdontograms(token, patientId)).find(
+    (doctor) => doctor.is_mine,
+  );
+  return mine ? getOdontogram(token, patientId, mine.id) : null;
 }

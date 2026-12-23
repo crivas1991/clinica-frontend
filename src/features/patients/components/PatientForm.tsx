@@ -311,8 +311,8 @@ function toPayload(
   };
 
   return {
-    first_name: values.first_name.trim(),
-    last_name: values.last_name.trim(),
+    first_name: toUpperName(values.first_name.trim()),
+    last_name: toUpperName(values.last_name.trim()),
     birth_date: values.birth_date,
     sex: values.sex as "F" | "M",
     referred_by_doctor_id: toId(values.referred_by_doctor_id),
@@ -666,6 +666,8 @@ export function PatientForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             id="first_name"
+            className="uppercase"
+            formatOnBlur={toUpperName}
             label="Nombres"
             error={err("first_name")}
             register={register}
@@ -674,6 +676,8 @@ export function PatientForm({
           />
           <TextField
             id="last_name"
+            className="uppercase"
+            formatOnBlur={toUpperName}
             label="Apellidos"
             error={err("last_name")}
             register={register}
@@ -1330,7 +1334,11 @@ type TextFieldProps = {
   format?: (value: string) => string;
   /** Rewrites the value when leaving the field. */
   formatOnBlur?: (value: string) => string;
+  className?: string;
 };
+
+/** Patient names are stored in capitals (the API converts them too). */
+const toUpperName = (value: string) => value.toLocaleUpperCase("es-SV");
 
 function TextField({
   id,
@@ -1343,6 +1351,7 @@ function TextField({
   autoComplete,
   format,
   formatOnBlur,
+  className,
 }: TextFieldProps) {
   const domId = id.replace(/\./g, "_");
   return (
@@ -1353,6 +1362,7 @@ function TextField({
         maxLength={maxLength}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        className={className}
         aria-invalid={Boolean(error)}
         aria-describedby={fieldDescribedBy(domId, { error })}
         {...withFormat(
