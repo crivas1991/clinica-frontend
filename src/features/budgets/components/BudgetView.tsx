@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import {
@@ -20,13 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -54,9 +47,11 @@ import {
   type ServiceOption,
 } from "../types";
 
+import { ServicePicker, type PickedService } from "./ServicePicker";
+
 type Draft = {
   itemId: number | null;
-  serviceId: string;
+  service: PickedService | null;
   quantity: string;
   description: string;
   price: string;
@@ -65,7 +60,7 @@ type Draft = {
 
 const EMPTY: Draft = {
   itemId: null,
-  serviceId: "",
+  service: null,
   quantity: "1",
   description: "",
   price: "",
@@ -84,27 +79,7 @@ export function BudgetView({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState<Draft>(EMPTY);
-  const [serviceFilter, setServiceFilter] = useState("");
   const [amount, setAmount] = useState("");
-
-  // The line's service may be inactive now: keep it selectable while editing that line.
-  const serviceOptions = useMemo(() => {
-    const term = serviceFilter.trim().toLowerCase();
-    const list = term
-      ? services.filter((service) =>
-          `${service.code ?? ""} ${service.name}`.toLowerCase().includes(term),
-        )
-      : services;
-    const current = budget.items.find(
-      (item) => item.id === draft.itemId,
-    )?.service;
-    return current && !list.some((service) => service.id === current.id)
-      ? [
-          { id: current.id, code: null, name: current.name ?? "Servicio" },
-          ...list,
-        ]
-      : list;
-  }, [services, serviceFilter, budget.items, draft.itemId]);
 
   const draftSubtotal =
     PRICE_PATTERN.test(draft.price) && /^\d+$/.test(draft.quantity)
@@ -131,7 +106,8 @@ export function BudgetView({
     });
 
   const saveDraft = () => {
-    if (!draft.serviceId) return toast.error("Elija el servicio.");
+    const service = draft.service;
+    if (!service) return toast.error("Elija el servicio.");
     if (
       !/^\d+$/.test(draft.quantity) ||
       Number(draft.quantity) < 1 ||
@@ -143,7 +119,7 @@ export function BudgetView({
     run(
       () =>
         saveBudgetItemAction(budget.patient_id, budget.id, draft.itemId, {
-          service_id: Number(draft.serviceId),
+          service_id: service.id,
           quantity: Number(draft.quantity),
           description: draft.description.trim() || null,
           unit_price: draft.price,
@@ -157,7 +133,7 @@ export function BudgetView({
   const edit = (item: BudgetItem) =>
     setDraft({
       itemId: item.id,
-      serviceId: String(item.service.id),
+      service: { id: item.service.id, name: item.service.name ?? "Servicio" },
       quantity: String(item.quantity),
       description: item.description ?? "",
       price: item.unit_price,
@@ -266,35 +242,12 @@ export function BudgetView({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="item-service">Servicio</Label>
-              <Input
-                aria-label="Buscar servicio"
-                placeholder="Buscar servicio…"
-                value={serviceFilter}
-                onChange={(event) => setServiceFilter(event.target.value)}
-                className="mb-1.5"
+              <ServicePicker
+                id="item-service"
+                services={services}
+                value={draft.service}
+                onChange={(service) => setDraft({ ...draft, service })}
               />
-              <Select
-                value={draft.serviceId}
-                onValueChange={(serviceId) => setDraft({ ...draft, serviceId })}
-              >
-                <SelectTrigger id="item-service" className="w-full">
-                  <SelectValue placeholder="Seleccione servicio" />
-                </SelectTrigger>
-                <SelectContent>
-                  {serviceOptions.length === 0 ? (
-                    <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                      Sin resultados
-                    </div>
-                  ) : (
-                    serviceOptions.map((service) => (
-                      <SelectItem key={service.id} value={String(service.id)}>
-                        {service.code ? `${service.code} · ` : ""}
-                        {service.name}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="item-description">Descripción</Label>
