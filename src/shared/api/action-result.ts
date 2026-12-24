@@ -31,7 +31,10 @@ export function toActionError(error: unknown): ActionResult {
     return { ok: false, message: "Demasiadas solicitudes. Espere un momento e intente de nuevo." };
   }
 
-  return { ok: false, message: error.message };
+  // A bare 403 (abort(403)) comes without a message: always explain it.
+  if (error.status === 403) return FORBIDDEN_RESULT;
+
+  return { ok: false, message: error.message || UNAVAILABLE_MESSAGE };
 }
 
 /** Converts a failed zod validation (Server Action input) into a form result. */

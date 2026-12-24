@@ -16,7 +16,7 @@ const TABS: { key: ChartTab; label: string; ready: boolean }[] = [
   {
     key: "presupuesto",
     label: "Presupuesto – tratamiento largo",
-    ready: false,
+    ready: true,
   },
 ];
 
@@ -26,12 +26,15 @@ export function PatientChartHeader({
   background,
   active,
   doctorQuery = "",
+  clinical = true,
 }: {
   patient: Patient;
   background: MedicalBackground | null;
   active?: ChartTab;
   /** "?medico=5", kept when switching tabs. */
   doctorQuery?: string;
+  /** false for reception: no clinical buttons or tabs (they only see the presupuesto). */
+  clinical?: boolean;
 }) {
   const home = [
     patient.address,
@@ -82,12 +85,14 @@ export function PatientChartHeader({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/pacientes/${patient.id}/historial-clinico`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Historial clínico
-          </Link>
+          {clinical && (
+            <Link
+              href={`/pacientes/${patient.id}/historial-clinico`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Historial clínico
+            </Link>
+          )}
           <Link href={`/pacientes/${patient.id}`} className={buttonVariants()}>
             Datos generales
           </Link>
@@ -99,31 +104,32 @@ export function PatientChartHeader({
           aria-label="Ficha del paciente"
           className="flex flex-wrap gap-1 border-b"
         >
-          {TABS.map((tab) =>
-            tab.ready ? (
-              <Link
-                key={tab.key}
-                href={`/pacientes/${patient.id}/${tab.key}${tab.key === "cuadro-clinico" ? doctorQuery : ""}`}
-                aria-current={tab.key === active ? "page" : undefined}
-                className={cn(
-                  "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary",
-                  tab.key === active
-                    ? "border-primary text-primary"
-                    : "border-transparent text-slate-600 hover:text-slate-900",
-                )}
-              >
-                {tab.label}
-              </Link>
-            ) : (
-              <span
-                key={tab.key}
-                aria-disabled="true"
-                className="flex items-center gap-2 px-4 py-2 text-sm text-slate-400"
-              >
-                {tab.label}
-                <Badge variant="secondary">Pronto</Badge>
-              </span>
-            ),
+          {TABS.filter((tab) => clinical || tab.key === "presupuesto").map(
+            (tab) =>
+              tab.ready ? (
+                <Link
+                  key={tab.key}
+                  href={`/pacientes/${patient.id}/${tab.key}${tab.key === "cuadro-clinico" ? doctorQuery : ""}`}
+                  aria-current={tab.key === active ? "page" : undefined}
+                  className={cn(
+                    "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary",
+                    tab.key === active
+                      ? "border-primary text-primary"
+                      : "border-transparent text-slate-600 hover:text-slate-900",
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              ) : (
+                <span
+                  key={tab.key}
+                  aria-disabled="true"
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-slate-400"
+                >
+                  {tab.label}
+                  <Badge variant="secondary">Pronto</Badge>
+                </span>
+              ),
           )}
         </nav>
       )}

@@ -180,6 +180,16 @@ const loggedMarkSchema = markInputSchema.extend({
 });
 export type LoggedMark = z.infer<typeof loggedMarkSchema>;
 
+const budgetLogItemSchema = z.object({
+  service: z.string().nullable(),
+  quantity: z.number(),
+  description: z.string().nullable(),
+  unit_price: z.string(),
+  performed: z.boolean(),
+});
+
+export type BudgetLogItem = z.infer<typeof budgetLogItemSchema>;
+
 /** Bitácora entry: what changed in one save. */
 export const auditEntrySchema = z.object({
   id: z.number(),
@@ -208,6 +218,18 @@ export const auditEntrySchema = z.object({
         z.string(),
         z.object({ old: z.string().nullable(), new: z.string().nullable() }),
       )
+      .optional(),
+    /** Presupuesto events (same bitácora, same doctor). */
+    budget: z
+      .object({
+        id: z.number(),
+        event: z.string(),
+        item: budgetLogItemSchema.optional(),
+        old: budgetLogItemSchema.optional(),
+        new: budgetLogItemSchema.optional(),
+        payment: z.object({ id: z.number(), amount: z.string() }).optional(),
+        reason: z.string().optional(),
+      })
       .optional(),
   }),
 });

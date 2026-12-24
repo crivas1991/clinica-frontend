@@ -27,7 +27,7 @@ export async function apiGet(path: string, token: string): Promise<unknown> {
  */
 export async function apiMutate(
   path: string,
-  method: "POST" | "PUT" | "PATCH",
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
   body: unknown,
   token: string,
   revalidate: string[] = [],

@@ -10,6 +10,7 @@ import {
 } from "@/features/patients/access";
 import { getPatient } from "@/features/patients/api";
 import { SEX_LABELS } from "@/features/patients/types";
+import { canViewBudgets } from "@/features/budgets/access";
 import { canViewClinical } from "@/features/odontogram/access";
 import { getOdontogram, listOdontograms } from "@/features/odontogram/api";
 import {
@@ -62,6 +63,14 @@ export default async function PatientRecordPage({
                 className={buttonVariants({ variant: "outline" })}
               >
                 Odontograma
+              </Link>
+            )}
+            {canViewBudgets(user) && (
+              <Link
+                href={`/pacientes/${patient.id}/presupuesto`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                Presupuesto
               </Link>
             )}
             {canManagePatients(user) && (

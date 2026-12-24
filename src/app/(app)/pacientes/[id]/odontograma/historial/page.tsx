@@ -9,10 +9,12 @@ import {
   ASSESSMENT_FIELD_LABELS,
   assessmentValueLabel,
   describeMark,
+  type AuditEntry,
+  type BudgetLogItem,
 } from "@/features/odontogram/types";
 import { RECORD_LABELS } from "@/features/clinical/types";
 import { getPatient } from "@/features/patients/api";
-import { formatDate, formatDateTime } from "@/shared/lib/format";
+import { formatDate, formatDateTime, formatMoney } from "@/shared/lib/format";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 
@@ -88,6 +90,9 @@ export default async function OdontogramHistoryPage({
               {entry.changes.record && (
                 <RecordChanges changes={entry.changes.record} />
               )}
+              {entry.changes.budget && (
+                <BudgetChange change={entry.changes.budget} />
+              )}
               {entry.changes.assessment && (
                 <ChangeList
                   title="Estado bucal general"
@@ -117,6 +122,55 @@ export default async function OdontogramHistoryPage({
 }
 
 /** Cuadro clínico changes: short values inline; long texts can be expanded (old and new). */
+const BUDGET_EVENTS: Record<string, string> = {
+  created: "Abrió el presupuesto",
+  item_added: "Agregó una línea al presupuesto",
+  item_updated: "Modificó una línea del presupuesto",
+  item_removed: "Quitó una línea del presupuesto",
+  payment_added: "Registró un abono",
+  payment_voided: "Anuló un abono",
+  closed: "Cerró el presupuesto",
+};
+
+function describeBudgetItem(item: BudgetLogItem): string {
+  return [
+    `${item.quantity} × ${item.service ?? "Servicio"}`,
+    item.description,
+    formatMoney(item.unit_price),
+    item.performed ? "realizado" : "pendiente",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function BudgetChange({
+  change,
+}: {
+  change: NonNullable<AuditEntry["changes"]["budget"]>;
+}) {
+  return (
+    <div className="space-y-1">
+      <p className="text-slate-700">
+        {BUDGET_EVENTS[change.event] ?? "Cambio en el presupuesto"}
+        {change.payment && ` de ${formatMoney(change.payment.amount)}`}
+        {change.reason && ` · Motivo: ${change.reason}`}
+        <span className="text-muted-foreground">
+          {" "}
+          · Presupuesto #{change.id}
+        </span>
+      </p>
+      {change.item && (
+        <p className="text-slate-600">{describeBudgetItem(change.item)}</p>
+      )}
+      {change.old && change.new && (
+        <p className="text-slate-600">
+          {describeBudgetItem(change.old)} → {describeBudgetItem(change.new)}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function RecordChanges({
   changes,
 }: {

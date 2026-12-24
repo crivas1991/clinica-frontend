@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex h-14 items-center justify-between bg-brand-700 px-4 text-white shadow">
+      <header className="flex h-14 items-center justify-between bg-brand-700 px-4 text-white shadow print:hidden">
         <div className="flex items-center gap-6">
           <p className="text-lg font-bold tracking-tight">Clínica</p>
           <BranchSwitcher branches={user.branches} currentId={currentBranch?.id ?? null} />
@@ -39,10 +39,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </header>
 
       <div className="flex flex-1">
-        <aside className="w-64 shrink-0 border-r border-slate-200 bg-white">
+        <aside className="w-64 shrink-0 border-r border-slate-200 bg-white print:hidden">
           <SideNav sections={sections} />
         </aside>
-        <main className="min-w-0 flex-1 p-6">{children}</main>
+        <main className="min-w-0 flex-1 p-6 print:p-0">{children}</main>
       </div>
       <Toaster position="top-right" richColors />
     </div>
