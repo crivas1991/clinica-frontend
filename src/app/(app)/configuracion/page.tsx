@@ -6,7 +6,10 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 
 export const metadata: Metadata = { title: "Configuración" };
 
-const SECTIONS = [{ href: "/configuracion/pacientes", label: "Pacientes", description: "Secciones del expediente y especialidades de los médicos de cabecera." }];
+const SECTIONS = [
+  { href: "/configuracion/clinica", label: "Datos de la clínica", description: "Nombre comercial, razón social, NIT y contacto de la empresa." },
+  { href: "/configuracion/pacientes", label: "Pacientes", description: "Secciones del expediente y especialidades de los médicos de cabecera." },
+];
 
 export default async function SettingsPage() {
   await requireSettingsManager();

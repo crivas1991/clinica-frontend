@@ -24,6 +24,7 @@ import { getMedicalBackground } from "@/features/clinical/api";
 import { PatientChartHeader } from "@/features/clinical/components/PatientChartHeader";
 import { canViewClinical } from "@/features/odontogram/access";
 import { getPatient } from "@/features/patients/api";
+import { getClinicProfile } from "@/features/settings/api";
 import { formatDateTime, formatMoney } from "@/shared/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -45,10 +46,11 @@ export default async function BudgetPage({
   const { presupuesto } = await searchParams;
   const clinical = canViewClinical(user);
 
-  const [patient, background, list] = await Promise.all([
+  const [patient, background, list, clinic] = await Promise.all([
     getPatient(token, id),
     clinical ? getMedicalBackground(token, id) : Promise.resolve(null),
     listBudgets(token, id),
+    getClinicProfile(token),
   ]);
 
   const requested = Number(
@@ -78,6 +80,7 @@ export default async function BudgetPage({
         />
       </div>
       <div className="hidden print:block">
+        {clinic.trade_name && <p className="text-xl font-bold">{clinic.trade_name}</p>}
         <h1 className="text-lg font-semibold">{patient.full_name}</h1>
         <p className="text-sm">Expediente #{patient.record_number}</p>
       </div>

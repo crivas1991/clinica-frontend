@@ -17,6 +17,7 @@ export const CATALOGS: CatalogEntry[] = [
   { slug: "razones-uso", label: "Razones de uso", description: "Motivo por el que se usa una sala (consulta, curación…).", ready: true },
   { slug: "servicios", label: "Servicios", description: "Servicios que ofrece la clínica y su precio.", ready: true },
   { slug: "tipos-documento", label: "Tipos de documento", description: "DUI, pasaporte y otros documentos de identidad.", ready: true },
+  { slug: "medicamentos", label: "Medicamentos", description: "Medicamentos y su presentación, para las recetas.", ready: true },
   { slug: "aseguradoras", label: "Aseguradoras", description: "Compañías de seguro médico.", ready: true },
   { slug: "medios-contacto", label: "Medios de contacto", description: "Cómo se enteró el paciente de la clínica.", ready: true },
 ];

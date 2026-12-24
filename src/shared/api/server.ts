@@ -42,6 +42,29 @@ export async function apiMutate(
   return { ok: true };
 }
 
+/**
+ * Like apiMutate, but also returns the API's `data` (checked with the given schema), for actions
+ * whose caller needs the result (e.g. the id of what was created).
+ */
+export async function apiMutateWithData<T>(
+  path: string,
+  method: "POST" | "PUT" | "PATCH",
+  body: unknown,
+  token: string,
+  schema: { parse: (value: unknown) => T },
+  revalidate: string[] = [],
+): Promise<ActionResult & { data?: T }> {
+  let response: unknown;
+  try {
+    response = await apiFetch<unknown>(path, { method, body, token });
+  } catch (error) {
+    if (error instanceof ApiError && error.isUnauthorized) redirect("/sesion/expirada");
+    return toActionError(error);
+  }
+  for (const path of revalidate) revalidatePath(path);
+  return { ok: true, data: schema.parse((response as { data?: unknown } | null)?.data) };
+}
+
 /** Builds "?a=1&b=2" from the non-empty values. */
 export function toQueryString(params: Record<string, string | undefined>): string {
   const query = new URLSearchParams();

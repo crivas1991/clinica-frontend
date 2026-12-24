@@ -105,13 +105,9 @@ export default async function PatientsPage({ searchParams }: PageProps<"/pacient
                         Datos generales
                       </Link>
                       {clinical && (
-                        <span
-                          aria-disabled="true"
-                          title="Próximamente"
-                          className={buttonVariants({ variant: "outline", size: "sm", className: "pointer-events-none opacity-50" })}
-                        >
+                        <Link href={`${BASE_PATH}/${patient.id}/recetas`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                           Recetas
-                        </span>
+                        </Link>
                       )}
                     </div>
                   </TableCell>

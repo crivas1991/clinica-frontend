@@ -55,3 +55,38 @@ export const PATIENT_FORM_LABELS: Record<
     help: "Medios de contacto (Internet, Referencia Familiar…).",
   },
 };
+
+/** Configuración → Datos de la clínica (the company), as /settings/clinic returns it. */
+export const clinicProfileSchema = z.object({
+  trade_name: z.string().nullable(),
+  legal_name: z.string().nullable(),
+  nit: z.string().nullable(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+  address: z.string().nullable(),
+  is_configured: z.boolean(),
+  updated_at: z.string().nullable(),
+  updated_by: z.string().nullable(),
+});
+
+export type ClinicProfile = z.infer<typeof clinicProfileSchema>;
+
+/** Same rules as the API (which validates again). Empty optional fields go as "". */
+export const clinicProfileInputSchema = z.object({
+  trade_name: z.string().trim().min(2, "Ingrese el nombre comercial.").max(150),
+  legal_name: z.string().trim().max(200),
+  nit: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^[0-9-]*$/, "Solo números y guiones."),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^[0-9+\-\s()]*$/, "Solo números, espacios, guiones, paréntesis y +."),
+  email: z.union([z.literal(""), z.email("Correo no válido.").max(150)]),
+  address: z.string().trim().max(255),
+});
+
+export type ClinicProfileInput = z.infer<typeof clinicProfileInputSchema>;
